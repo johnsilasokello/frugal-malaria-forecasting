@@ -1,0 +1,4 @@
+model,train_time_sec,inference_latency_ms,peak_ram_mb,model_size_mb
+Naive,0.0,0.0,0.0,0.0
+SeasonalNaive,0.0,0.001,0.0,0.0
+SARIMAX,5.18,1.5307,6.51,0.0

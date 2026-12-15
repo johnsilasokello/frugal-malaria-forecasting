@@ -43,12 +43,22 @@ src/
 | Ingestion & EDA | done -- 6,110 rows x 22 cols, 0% missing, 47 counties validated |
 | Feature engineering | done -- 34 features, 5,499 rows after lag trimming |
 | Validation framework | done -- 5-fold expanding walk-forward, 24-month prospective hold-out |
-| Baseline models | pending |
+| Baseline models | done -- see results below |
 | GBDT training | pending |
 | Deep learning training | pending |
 | Evaluation & figures | pending |
 | SHAP & ablation | pending |
 | Paper | pending |
+
+## Baseline results (prospective test, Dec 2023 - Nov 2025)
+
+| Model | h=1 RMSE | h=1 sMAPE | h=3 RMSE | h=3 F1 |
+|-------|----------|-----------|----------|--------|
+| Naive | 4.476 | 36.7% | 5.822 | 0.052 |
+| Seasonal Naive | 4.187 | 33.9% | 4.300 | 0.430 |
+| SARIMAX | 4.525 | 38.8% | 4.614 | 0.305 |
+
+SARIMAX underperforms Seasonal Naive despite climate covariates -- parametric linear structure insufficient for heterogeneous county panel.
 
 ## Setup
 
