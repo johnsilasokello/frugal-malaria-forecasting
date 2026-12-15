@@ -1,0 +1,10 @@
+model,train_time_sec,inference_latency_ms,peak_ram_mb,model_size_mb,best_iter
+LightGBM_h1,2.17,0.0275,6.81,3.374,1000
+LightGBM_h2,1.84,0.0331,0.0,3.3738,1000
+LightGBM_h3,1.74,0.0323,0.0,3.3745,1000
+XGBoost_h1,6.05,0.0122,13.71,3.8539,999
+XGBoost_h2,5.98,0.0093,0.0,3.8271,999
+XGBoost_h3,5.64,0.011,0.0,3.8985,999
+CatBoost_h1,8.02,0.0023,17.52,1.1109,999
+CatBoost_h2,7.87,0.0033,0.0,1.111,999
+CatBoost_h3,8.08,0.0025,0.0,1.111,999

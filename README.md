@@ -44,7 +44,7 @@ src/
 | Feature engineering | done -- 34 features, 5,499 rows after lag trimming |
 | Validation framework | done -- 5-fold expanding walk-forward, 24-month prospective hold-out |
 | Baseline models | done -- see results below |
-| GBDT training | pending |
+| GBDT training | done -- LightGBM / XGBoost / CatBoost, Poisson objective, CPU |
 | Deep learning training | pending |
 | Evaluation & figures | pending |
 | SHAP & ablation | pending |
@@ -59,6 +59,16 @@ src/
 | SARIMAX | 4.525 | 38.8% | 4.614 | 0.305 |
 
 SARIMAX underperforms Seasonal Naive despite climate covariates -- parametric linear structure insufficient for heterogeneous county panel.
+
+## GBDT results
+
+| Model | h=1 RMSE | h=1 sMAPE | h=3 RMSE | h=3 F1 | Train time (s) |
+|-------|----------|-----------|----------|--------|---------------|
+| LightGBM | 3.114 | 25.5% | 3.178 | 0.530 | 2.17 |
+| XGBoost | 3.168 | 26.1% | 3.283 | 0.546 | 6.05 |
+| CatBoost | 3.127 | 26.1% | 3.117 | 0.536 | 8.02 |
+
+GBDTs achieve ~25% RMSE reduction over best baseline. Training time: 2-8 seconds on CPU.
 
 ## Setup
 
