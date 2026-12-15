@@ -46,7 +46,7 @@ src/
 | Baseline models | done -- see results below |
 | GBDT training | done -- LightGBM / XGBoost / CatBoost, Poisson objective, CPU |
 | Deep learning training | done -- LSTM / TCN / Transformer, Poisson NLL, CPU parity |
-| Evaluation & figures | pending |
+| Evaluation & figures | done -- Diebold-Mariano tests, outbreak F1, Pareto figure |
 | SHAP & ablation | pending |
 | Paper | pending |
 
@@ -66,8 +66,6 @@ src/
 | XGBoost | 3.168 | 26.1% | 3.283 | 0.546 | 6.05 |
 | CatBoost | 3.127 | 26.1% | 3.117 | 0.536 | 8.02 |
 
-GBDTs achieve ~25% RMSE reduction over best baseline. Training time: 2-8 seconds on CPU.
-
 ## Deep learning results
 
 | Model | h=1 RMSE | h=1 sMAPE | h=3 RMSE | h=3 F1 | Train time (s) |
@@ -76,7 +74,17 @@ GBDTs achieve ~25% RMSE reduction over best baseline. Training time: 2-8 seconds
 | TCN | 3.173 | 27.1% | 3.614 | 0.476 | 74.0 |
 | Transformer | 3.117 | 28.1% | 3.409 | 0.469 | 148.5 |
 
-Transformer matches LightGBM at h=1 (RMSE 3.117 vs 3.114) but falls 8.6% behind CatBoost at h=3. Trained 68x slower.
+## Full evaluation -- Diebold-Mariano tests (best GBDT vs best DL per horizon)
+
+| Horizon | Best GBDT | RMSE | Best DL | RMSE | Improvement | DM p-value |
+|---------|-----------|------|---------|------|-------------|------------|
+| h = 1 | LightGBM | 3.114 | Transformer | 3.117 | tied (+0.1%) | 0.0003 |
+| h = 2 | CatBoost | 3.107 | Transformer | 3.261 | +4.7% | 0.011 |
+| h = 3 | CatBoost | 3.117 | Transformer | 3.409 | +8.6% | <0.0001 |
+
+Figures: `results/figures/`
+- `fig1_forecast_trajectories.png` -- h=1,2,3 forecasts vs actuals (Homa Bay county)
+- `fig2_accuracy_vs_cost_pareto.png` -- RMSE vs training time, all models
 
 ## Setup
 
