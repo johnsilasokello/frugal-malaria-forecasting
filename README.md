@@ -14,9 +14,9 @@ District health offices across the East African Community (EAC) run on standard 
 
 | Component | Choice |
 |-----------|--------|
-| Data | 47 Kenya counties, monthly incidence/1000, 2015–2025, Zenodo DOI [10.5281/zenodo.20051237](https://doi.org/10.5281/zenodo.20051237) |
+| Data | 47 Kenya counties, monthly incidence/1000, 2015-2025, Zenodo DOI [10.5281/zenodo.20051237](https://doi.org/10.5281/zenodo.20051237) |
 | Target | `incidence_per_1000`, horizons h = 1, 2, 3 months ahead |
-| Climate | ERA5 temperature, CHIRPS precipitation, MODIS NDVI, ITN coverage — lagged 1–4 months |
+| Climate | ERA5 temperature, CHIRPS precipitation, MODIS NDVI, ITN coverage -- lagged 1-4 months |
 | Validation | Expanding walk-forward CV (5 folds) + 24-month prospective hold-out |
 | Objective | Poisson (count-like incidence rate) |
 
@@ -24,23 +24,23 @@ District health offices across the East African Community (EAC) run on standard 
 
 ```
 src/
-├── 01_data_ingestion.py      # load, validate, EDA
-├── 02_preprocessing.py       # lag features, rolling stats, multi-horizon targets
-├── 03_validation.py          # walk-forward splitter, fold generator
-├── 04_train_baselines.py     # Naive, SeasonalNaive, SARIMAX
-├── 05_train_gbdt.py          # LightGBM · XGBoost · CatBoost
-├── 06_train_dl.py            # LSTM · TCN · Transformer
-├── 07_evaluate.py            # metrics, Diebold-Mariano tests, figures
-└── 08_shap.py                # SHAP interpretability + climate ablation
++-- 01_data_ingestion.py      # load, validate, EDA
++-- 02_preprocessing.py       # lag features, rolling stats, multi-horizon targets
++-- 03_validation.py          # walk-forward splitter, fold generator
++-- 04_train_baselines.py     # Naive, SeasonalNaive, SARIMAX
++-- 05_train_gbdt.py          # LightGBM, XGBoost, CatBoost
++-- 06_train_dl.py            # LSTM, TCN, Transformer
++-- 07_evaluate.py            # metrics, Diebold-Mariano tests, figures
++-- 08_shap.py                # SHAP interpretability + climate ablation
 ```
 
 ## Status
 
 | Step | Status |
 |------|--------|
-| Project scaffold | **done** |
-| Data acquisition | ? done � Kenya 47 counties, 2015�2025, Zenodo |
-| Ingestion & EDA | pending |
+| Project scaffold | done |
+| Data acquisition | done -- Kenya 47 counties, 2015-2025, Zenodo |
+| Ingestion & EDA | done -- 6,110 rows x 22 cols, 0% missing, 47 counties validated |
 | Feature engineering | pending |
 | Validation framework | pending |
 | Baseline models | pending |
@@ -73,4 +73,3 @@ Raw data not versioned (CC BY 4.0, Zenodo DOI above). Download and place at `dat
 ## License
 
 Code: MIT. Data: CC BY 4.0 (cite Wanyonyi, 2026, Zenodo DOI 10.5281/zenodo.20051237).
-
