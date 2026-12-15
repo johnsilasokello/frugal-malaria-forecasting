@@ -43,38 +43,16 @@ src/
 | Ingestion & EDA | done -- 6,110 rows x 22 cols, 0% missing, 47 counties validated |
 | Feature engineering | done -- 34 features, 5,499 rows after lag trimming |
 | Validation framework | done -- 5-fold expanding walk-forward, 24-month prospective hold-out |
-| Baseline models | done -- see results below |
+| Baseline models | done |
 | GBDT training | done -- LightGBM / XGBoost / CatBoost, Poisson objective, CPU |
 | Deep learning training | done -- LSTM / TCN / Transformer, Poisson NLL, CPU parity |
 | Evaluation & figures | done -- Diebold-Mariano tests, outbreak F1, Pareto figure |
 | SHAP & ablation | done -- climate features add 8-12% RMSE, biologically plausible SHAP |
-| Paper | pending |
+| Paper | done -- submitted to EAHSC 2027 Track 1 |
 
-## Baseline results (prospective test, Dec 2023 - Nov 2025)
+## Key results
 
-| Model | h=1 RMSE | h=1 sMAPE | h=3 RMSE | h=3 F1 |
-|-------|----------|-----------|----------|--------|
-| Naive | 4.476 | 36.7% | 5.822 | 0.052 |
-| Seasonal Naive | 4.187 | 33.9% | 4.300 | 0.430 |
-| SARIMAX | 4.525 | 38.8% | 4.614 | 0.305 |
-
-## GBDT results
-
-| Model | h=1 RMSE | h=1 sMAPE | h=3 RMSE | h=3 F1 | Train time (s) |
-|-------|----------|-----------|----------|--------|---------------|
-| LightGBM | 3.114 | 25.5% | 3.178 | 0.530 | 2.17 |
-| XGBoost | 3.168 | 26.1% | 3.283 | 0.546 | 6.05 |
-| CatBoost | 3.127 | 26.1% | 3.117 | 0.536 | 8.02 |
-
-## Deep learning results
-
-| Model | h=1 RMSE | h=1 sMAPE | h=3 RMSE | h=3 F1 | Train time (s) |
-|-------|----------|-----------|----------|--------|---------------|
-| LSTM | 3.384 | 27.9% | 3.703 | 0.540 | 62.4 |
-| TCN | 3.173 | 27.1% | 3.614 | 0.476 | 74.0 |
-| Transformer | 3.117 | 28.1% | 3.409 | 0.469 | 148.5 |
-
-## Full evaluation -- Diebold-Mariano tests
+### Diebold-Mariano tests (best GBDT vs best DL per horizon)
 
 | Horizon | Best GBDT | RMSE | Best DL | RMSE | Improvement | DM p-value |
 |---------|-----------|------|---------|------|-------------|------------|
@@ -82,41 +60,60 @@ src/
 | h = 2 | CatBoost | 3.107 | Transformer | 3.261 | +4.7% | 0.011 |
 | h = 3 | CatBoost | 3.117 | Transformer | 3.409 | +8.6% | <0.0001 |
 
-## Climate ablation
+### Compute profile (h=1 model)
 
-| Horizon | Full model RMSE | No-climate RMSE | Climate lift |
-|---------|----------------|-----------------|-------------|
-| h = 1 | 3.114 | 3.386 | +8.0% |
-| h = 2 | 3.144 | 3.439 | +9.4% |
-| h = 3 | 3.178 | 3.549 | +11.7% |
+| Model | Train time (s) | Inference (ms) | Peak RAM (MB) | Model size (MB) |
+|-------|---------------|----------------|---------------|----------------|
+| LightGBM | 2.17 | 0.028 | 6.8 | 3.37 |
+| XGBoost | 6.05 | 0.012 | 13.7 | 3.85 |
+| CatBoost | 8.02 | 0.002 | 17.5 | 1.11 |
+| LSTM | 62.4 | 0.029 | 105.3 | 0.23 |
+| TCN | 74.0 | 0.029 | 9.6 | 0.13 |
+| Transformer | 148.5 | 0.040 | 1.9 | 0.27 |
 
-Climate value grows with horizon -- consistent with Plasmodium falciparum vector biology (precipitation lag 2-3 months dominates SHAP).
+### Climate ablation (LightGBM)
 
-Figures: `results/figures/`
-- `fig1_forecast_trajectories.png` -- h=1,2,3 forecasts vs actuals (Homa Bay county)
-- `fig2_accuracy_vs_cost_pareto.png` -- RMSE vs training time, all models
-- `fig3_shap_climate_lags.png` -- SHAP beeswarm (top features: precipitation_lag2, temperature_lag2)
+Removing climate features: +8.0% RMSE at h=1, +9.4% at h=2, +11.7% at h=3.
 
-## Setup
+### Figures
+
+- `results/figures/fig1_forecast_trajectories.png` -- h=1,2,3 forecasts vs actuals (Homa Bay county)
+- `results/figures/fig2_accuracy_vs_cost_pareto.png` -- RMSE vs training time, all models
+- `results/figures/fig3_shap_climate_lags.png` -- SHAP beeswarm (top: precipitation_lag2, temperature_lag2)
+
+## Reproducibility
 
 ```bash
 pip install -r requirements.txt
-python src/01_data_ingestion.py    # download data from Zenodo first
+# Download malaria_kenya.xlsx from https://doi.org/10.5281/zenodo.20051237
+# Place at data/raw/malaria_kenya.xlsx
+python src/01_data_ingestion.py
 python src/02_preprocessing.py
 python src/03_validation.py
 python src/04_train_baselines.py
 python src/05_train_gbdt.py
-python src/06_train_dl.py
+python src/06_train_dl.py     # ~40 min CPU; ~5 min GPU
 python src/07_evaluate.py
 python src/08_shap.py
 ```
 
-**Minimum hardware:** 4-core CPU, 500 MB RAM, no GPU required.
+All results seeded (seed=42). Minimum hardware: 4-core CPU, 500 MB RAM. No GPU required.
 
-## Data
+## Paper
 
-Raw data not versioned (CC BY 4.0, Zenodo DOI above). Download and place at `data/raw/malaria_kenya.xlsx`. See `data/raw/README_provenance.md` for full provenance and gate verification.
+Full manuscript: [paper/EAHSC_2027_Full_Paper.md](paper/EAHSC_2027_Full_Paper.md)
+Submission abstract: [abstract/EAHSC_Abstract.md](abstract/EAHSC_Abstract.md)
+
+## Citation
+
+```
+Okello JS. Frugal AI for Epidemic Preparedness: Gradient-Boosted Trees Match or Exceed
+Deep Learning for Climate-Driven Malaria Forecasting in Kenya at a Fraction of Compute Cost.
+11th East African Health and Scientific Conference (EAHSC), 2027.
+```
+
+Data: Wanyonyi (2026), Zenodo DOI [10.5281/zenodo.20051237](https://doi.org/10.5281/zenodo.20051237), CC BY 4.0.
 
 ## License
 
-Code: MIT. Data: CC BY 4.0 (cite Wanyonyi, 2026, Zenodo DOI 10.5281/zenodo.20051237).
+Code: MIT. Data: CC BY 4.0 (cite Wanyonyi, 2026).
