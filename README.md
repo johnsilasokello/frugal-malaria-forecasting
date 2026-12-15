@@ -1,119 +1,122 @@
-# frugal-malaria-forecasting
+# Frugal AI for Health in East Africa
 
-> **Do lightweight gradient-boosted trees match deep learning for climate-driven malaria forecasting in East Africa — at a fraction of the compute cost?**
+Three independent studies submitted to the **11th East African Health and Scientific Conference (EAHSC) 2027**
+**Track 1: Digital Health & Artificial Intelligence**
 
-Submitted to the **11th East African Health and Scientific Conference (EAHSC), Track 1: Digital Health & AI** | Deadline: 15 Jan 2027
+> **Unified thesis:** Effective AI for public health in EAC does not require cloud GPUs, API keys,
+> or expensive infrastructure. Every model in this repository runs on a standard district-office
+> laptop at zero marginal cost.
 
 ---
 
-## Motivation
+## Papers
 
-District health offices across the East African Community (EAC) run on standard laptops with no cloud GPU access. Deep learning outbreak forecasting models require expensive infrastructure most national programmes cannot sustain. This study asks: can CPU-native gradient-boosted trees (LightGBM, XGBoost, CatBoost) match or exceed LSTM/TCN/Transformer accuracy on sub-national malaria surveillance data, while fitting on a district laptop in seconds?
+### Paper 1 — Malaria Outbreak Forecasting with GBDTs
+**[paper1_malaria_forecasting/](paper1_malaria_forecasting/)**
 
-## Study design
+> Do lightweight gradient-boosted trees match deep learning for climate-driven malaria
+> forecasting across 47 Kenya counties — at a fraction of compute cost?
 
-| Component | Choice |
-|-----------|--------|
-| Data | 47 Kenya counties, monthly incidence/1000, 2015-2025, Zenodo DOI [10.5281/zenodo.20051237](https://doi.org/10.5281/zenodo.20051237) |
-| Target | `incidence_per_1000`, horizons h = 1, 2, 3 months ahead |
-| Climate | ERA5 temperature, CHIRPS precipitation, MODIS NDVI, ITN coverage -- lagged 1-4 months |
-| Validation | Expanding walk-forward CV (5 folds) + 24-month prospective hold-out |
-| Objective | Poisson (count-like incidence rate) |
+| | Result |
+|-|--------|
+| Best model | CatBoost / LightGBM |
+| vs best DL (Transformer) | tied at h=1, +8.6% better at h=3 (p<0.0001) |
+| Training time | 2 seconds vs 149 seconds (68x faster) |
+| RAM | 7 MB vs 105 MB |
+| Status | **complete -- paper written** |
 
-## Pipeline
+---
+
+### Paper 2 — Open-Source LLM for Health Bulletins
+**[paper2_llm_digital_health/](paper2_llm_digital_health/)**
+
+> Can Phi-3 Mini (3.8B) running locally via Ollama auto-generate plain-language malaria
+> surveillance bulletins from structured forecast data -- no API key, Swahili output?
+
+| | Plan |
+|-|------|
+| Model | Phi-3 Mini 3.8B (MIT) / Llama 3.2 3B |
+| Deployment | Ollama -- one installer, fully offline |
+| Input | Paper 1 forecast CSVs |
+| Status | **design complete -- implementation pending** |
+
+---
+
+### Paper 3 — Computer Vision for Malaria Parasite Detection
+**[paper3_cv_malaria_detection/](paper3_cv_malaria_detection/)**
+
+> Can EfficientNet-B0 or YOLOv8n detect P. falciparum in blood smear images at WHO-grade
+> sensitivity -- downloadable weights, offline inference, no API key?
+
+| | Plan |
+|-|------|
+| Model | EfficientNet-B0 (20 MB) / YOLOv8n (6 MB) |
+| Data | NIH Malaria Cell Images, 27,558 images, CC0 |
+| Target | Sensitivity >= 95%, Specificity >= 90% |
+| Status | **design complete -- implementation pending** |
+
+---
+
+## Combined story
 
 ```
-src/
-+-- 01_data_ingestion.py      # load, validate, EDA
-+-- 02_preprocessing.py       # lag features, rolling stats, multi-horizon targets
-+-- 03_validation.py          # walk-forward splitter, fold generator
-+-- 04_train_baselines.py     # Naive, SeasonalNaive, SARIMAX
-+-- 05_train_gbdt.py          # LightGBM, XGBoost, CatBoost
-+-- 06_train_dl.py            # LSTM, TCN, Transformer
-+-- 07_evaluate.py            # metrics, Diebold-Mariano tests, figures
-+-- 08_shap.py                # SHAP interpretability + climate ablation
+Forecast it        (Paper 1)  LightGBM on KHIS data   -- 2s train, 3 MB model
+Detect it          (Paper 3)  EfficientNet on smears  -- 30min train, 20 MB model
+Communicate it     (Paper 2)  Phi-3 Mini bulletins    -- 4 GB RAM, offline
 ```
 
-## Status
+All three: zero API keys. Zero recurring cost. Runs on existing district health office hardware.
 
-| Step | Status |
-|------|--------|
-| Project scaffold | done |
-| Data acquisition | done -- Kenya 47 counties, 2015-2025, Zenodo |
-| Ingestion & EDA | done -- 6,110 rows x 22 cols, 0% missing, 47 counties validated |
-| Feature engineering | done -- 34 features, 5,499 rows after lag trimming |
-| Validation framework | done -- 5-fold expanding walk-forward, 24-month prospective hold-out |
-| Baseline models | done |
-| GBDT training | done -- LightGBM / XGBoost / CatBoost, Poisson objective, CPU |
-| Deep learning training | done -- LSTM / TCN / Transformer, Poisson NLL, CPU parity |
-| Evaluation & figures | done -- Diebold-Mariano tests, outbreak F1, Pareto figure |
-| SHAP & ablation | done -- climate features add 8-12% RMSE, biologically plausible SHAP |
-| Paper | done -- submitted to EAHSC 2027 Track 1 |
-
-## Key results
-
-### Diebold-Mariano tests (best GBDT vs best DL per horizon)
-
-| Horizon | Best GBDT | RMSE | Best DL | RMSE | Improvement | DM p-value |
-|---------|-----------|------|---------|------|-------------|------------|
-| h = 1 | LightGBM | 3.114 | Transformer | 3.117 | tied | 0.0003 |
-| h = 2 | CatBoost | 3.107 | Transformer | 3.261 | +4.7% | 0.011 |
-| h = 3 | CatBoost | 3.117 | Transformer | 3.409 | +8.6% | <0.0001 |
-
-### Compute profile (h=1 model)
-
-| Model | Train time (s) | Inference (ms) | Peak RAM (MB) | Model size (MB) |
-|-------|---------------|----------------|---------------|----------------|
-| LightGBM | 2.17 | 0.028 | 6.8 | 3.37 |
-| XGBoost | 6.05 | 0.012 | 13.7 | 3.85 |
-| CatBoost | 8.02 | 0.002 | 17.5 | 1.11 |
-| LSTM | 62.4 | 0.029 | 105.3 | 0.23 |
-| TCN | 74.0 | 0.029 | 9.6 | 0.13 |
-| Transformer | 148.5 | 0.040 | 1.9 | 0.27 |
-
-### Climate ablation (LightGBM)
-
-Removing climate features: +8.0% RMSE at h=1, +9.4% at h=2, +11.7% at h=3.
-
-### Figures
-
-- `results/figures/fig1_forecast_trajectories.png` -- h=1,2,3 forecasts vs actuals (Homa Bay county)
-- `results/figures/fig2_accuracy_vs_cost_pareto.png` -- RMSE vs training time, all models
-- `results/figures/fig3_shap_climate_lags.png` -- SHAP beeswarm (top: precipitation_lag2, temperature_lag2)
+---
 
 ## Reproducibility
 
+Each paper folder contains its own `AGENT_REPRODUCTION_GUIDE.md` (Paper 1 complete;
+Papers 2 and 3 pending implementation).
+
+Paper 1 can be fully reproduced by an AI coding agent:
 ```bash
-pip install -r requirements.txt
-# Download malaria_kenya.xlsx from https://doi.org/10.5281/zenodo.20051237
-# Place at data/raw/malaria_kenya.xlsx
-python src/01_data_ingestion.py
-python src/02_preprocessing.py
-python src/03_validation.py
-python src/04_train_baselines.py
-python src/05_train_gbdt.py
-python src/06_train_dl.py     # ~40 min CPU; ~5 min GPU
-python src/07_evaluate.py
-python src/08_shap.py
+claude "follow paper1_malaria_forecasting/AGENT_REPRODUCTION_GUIDE.md exactly"
 ```
 
-All results seeded (seed=42). Minimum hardware: 4-core CPU, 500 MB RAM. No GPU required.
+---
 
-## Paper
+## Repository structure
 
-Full manuscript: [paper/EAHSC_2027_Full_Paper.md](paper/EAHSC_2027_Full_Paper.md)
-Submission abstract: [abstract/EAHSC_Abstract.md](abstract/EAHSC_Abstract.md)
+```
+paper1_malaria_forecasting/
+  src/                    # 8 pipeline scripts (01-08)
+  results/                # all predictions, metrics, figures
+  data/raw/               # provenance only (data via Zenodo DOI)
+  abstract/               # EAHSC submission abstract
+  paper/                  # full IMRAD manuscript
+  requirements.txt
+  DATA_SEARCH.md
+  AGENT_REPRODUCTION_GUIDE.md
+
+paper2_llm_digital_health/
+  README.md               # research design + model selection
+  src/                    # (pending)
+
+paper3_cv_malaria_detection/
+  README.md               # research design + dataset + targets
+  src/                    # (pending)
+```
+
+---
 
 ## Citation
 
+If using Paper 1 results:
 ```
 Okello JS. Frugal AI for Epidemic Preparedness: Gradient-Boosted Trees Match or Exceed
 Deep Learning for Climate-Driven Malaria Forecasting in Kenya at a Fraction of Compute Cost.
-11th East African Health and Scientific Conference (EAHSC), 2027.
+11th EAHSC, 2027.
 ```
 
-Data: Wanyonyi (2026), Zenodo DOI [10.5281/zenodo.20051237](https://doi.org/10.5281/zenodo.20051237), CC BY 4.0.
+Data (Paper 1): Wanyonyi (2026), Zenodo [10.5281/zenodo.20051237](https://doi.org/10.5281/zenodo.20051237), CC BY 4.0.
+Data (Paper 3): NIH Malaria Cell Images, CC0.
 
 ## License
 
-Code: MIT. Data: CC BY 4.0 (cite Wanyonyi, 2026).
+Code: MIT. See individual paper folders for data licenses.

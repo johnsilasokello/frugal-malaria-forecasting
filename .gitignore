@@ -1,12 +1,15 @@
-# Raw data — cite via DOI: 10.5281/zenodo.20051237
-data/raw/*.xlsx
-data/raw/*.csv
+# Raw data -- cite via DOI
+paper1_malaria_forecasting/data/raw/*.xlsx
+paper1_malaria_forecasting/data/raw/*.csv
+paper3_cv_malaria_detection/data/
 
-# Derived/processed data — reproducible by running scripts
-data/processed/
+# Derived/processed data -- reproducible by running scripts
+paper1_malaria_forecasting/data/processed/
 
-# Trained model artifacts — reproducible by running scripts
-models/
+# Trained model artifacts -- reproducible by running scripts
+paper1_malaria_forecasting/models/
+paper2_llm_digital_health/models/
+paper3_cv_malaria_detection/models/
 
 # CatBoost internal training logs
 catboost_info/
@@ -30,6 +33,10 @@ build/
 .venv/
 venv/
 env/
+
+# Ollama model cache (large)
+*.gguf
+*.ggml
 
 # OS
 .DS_Store
