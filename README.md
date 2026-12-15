@@ -45,7 +45,7 @@ src/
 | Validation framework | done -- 5-fold expanding walk-forward, 24-month prospective hold-out |
 | Baseline models | done -- see results below |
 | GBDT training | done -- LightGBM / XGBoost / CatBoost, Poisson objective, CPU |
-| Deep learning training | pending |
+| Deep learning training | done -- LSTM / TCN / Transformer, Poisson NLL, CPU parity |
 | Evaluation & figures | pending |
 | SHAP & ablation | pending |
 | Paper | pending |
@@ -58,8 +58,6 @@ src/
 | Seasonal Naive | 4.187 | 33.9% | 4.300 | 0.430 |
 | SARIMAX | 4.525 | 38.8% | 4.614 | 0.305 |
 
-SARIMAX underperforms Seasonal Naive despite climate covariates -- parametric linear structure insufficient for heterogeneous county panel.
-
 ## GBDT results
 
 | Model | h=1 RMSE | h=1 sMAPE | h=3 RMSE | h=3 F1 | Train time (s) |
@@ -69,6 +67,16 @@ SARIMAX underperforms Seasonal Naive despite climate covariates -- parametric li
 | CatBoost | 3.127 | 26.1% | 3.117 | 0.536 | 8.02 |
 
 GBDTs achieve ~25% RMSE reduction over best baseline. Training time: 2-8 seconds on CPU.
+
+## Deep learning results
+
+| Model | h=1 RMSE | h=1 sMAPE | h=3 RMSE | h=3 F1 | Train time (s) |
+|-------|----------|-----------|----------|--------|---------------|
+| LSTM | 3.384 | 27.9% | 3.703 | 0.540 | 62.4 |
+| TCN | 3.173 | 27.1% | 3.614 | 0.476 | 74.0 |
+| Transformer | 3.117 | 28.1% | 3.409 | 0.469 | 148.5 |
+
+Transformer matches LightGBM at h=1 (RMSE 3.117 vs 3.114) but falls 8.6% behind CatBoost at h=3. Trained 68x slower.
 
 ## Setup
 

@@ -1,0 +1,10 @@
+model,train_time_sec,inference_latency_ms,peak_ram_mb,model_size_mb,converged,device,device_train,device_inference_benchmark
+LSTM_h1,62.37,0.0288,105.27,0.2282,True,cpu,cpu,cpu
+LSTM_h2,63.33,0.0318,13.31,0.2282,True,cpu,cpu,cpu
+LSTM_h3,56.38,0.0265,12.35,0.2282,True,cpu,cpu,cpu
+TCN_h1,74.02,0.0286,9.55,0.1319,True,cpu,cpu,cpu
+TCN_h2,76.19,0.037,0.15,0.1319,True,cpu,cpu,cpu
+TCN_h3,78.27,0.0237,0.02,0.1319,True,cpu,cpu,cpu
+Transformer_h1,148.5,0.0396,1.93,0.274,True,cpu,cpu,cpu
+Transformer_h2,134.92,0.0272,12.75,0.274,True,cpu,cpu,cpu
+Transformer_h3,148.71,0.0286,7.06,0.274,True,cpu,cpu,cpu
