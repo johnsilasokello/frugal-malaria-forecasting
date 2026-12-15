@@ -42,7 +42,7 @@ src/
 | Data acquisition | done -- Kenya 47 counties, 2015-2025, Zenodo |
 | Ingestion & EDA | done -- 6,110 rows x 22 cols, 0% missing, 47 counties validated |
 | Feature engineering | done -- 34 features, 5,499 rows after lag trimming |
-| Validation framework | pending |
+| Validation framework | done -- 5-fold expanding walk-forward, 24-month prospective hold-out |
 | Baseline models | pending |
 | GBDT training | pending |
 | Deep learning training | pending |
