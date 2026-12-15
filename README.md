@@ -47,7 +47,7 @@ src/
 | GBDT training | done -- LightGBM / XGBoost / CatBoost, Poisson objective, CPU |
 | Deep learning training | done -- LSTM / TCN / Transformer, Poisson NLL, CPU parity |
 | Evaluation & figures | done -- Diebold-Mariano tests, outbreak F1, Pareto figure |
-| SHAP & ablation | pending |
+| SHAP & ablation | done -- climate features add 8-12% RMSE, biologically plausible SHAP |
 | Paper | pending |
 
 ## Baseline results (prospective test, Dec 2023 - Nov 2025)
@@ -74,17 +74,28 @@ src/
 | TCN | 3.173 | 27.1% | 3.614 | 0.476 | 74.0 |
 | Transformer | 3.117 | 28.1% | 3.409 | 0.469 | 148.5 |
 
-## Full evaluation -- Diebold-Mariano tests (best GBDT vs best DL per horizon)
+## Full evaluation -- Diebold-Mariano tests
 
 | Horizon | Best GBDT | RMSE | Best DL | RMSE | Improvement | DM p-value |
 |---------|-----------|------|---------|------|-------------|------------|
-| h = 1 | LightGBM | 3.114 | Transformer | 3.117 | tied (+0.1%) | 0.0003 |
+| h = 1 | LightGBM | 3.114 | Transformer | 3.117 | tied | 0.0003 |
 | h = 2 | CatBoost | 3.107 | Transformer | 3.261 | +4.7% | 0.011 |
 | h = 3 | CatBoost | 3.117 | Transformer | 3.409 | +8.6% | <0.0001 |
+
+## Climate ablation
+
+| Horizon | Full model RMSE | No-climate RMSE | Climate lift |
+|---------|----------------|-----------------|-------------|
+| h = 1 | 3.114 | 3.386 | +8.0% |
+| h = 2 | 3.144 | 3.439 | +9.4% |
+| h = 3 | 3.178 | 3.549 | +11.7% |
+
+Climate value grows with horizon -- consistent with Plasmodium falciparum vector biology (precipitation lag 2-3 months dominates SHAP).
 
 Figures: `results/figures/`
 - `fig1_forecast_trajectories.png` -- h=1,2,3 forecasts vs actuals (Homa Bay county)
 - `fig2_accuracy_vs_cost_pareto.png` -- RMSE vs training time, all models
+- `fig3_shap_climate_lags.png` -- SHAP beeswarm (top features: precipitation_lag2, temperature_lag2)
 
 ## Setup
 
