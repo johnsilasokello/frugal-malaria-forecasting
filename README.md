@@ -1,0 +1,75 @@
+# frugal-malaria-forecasting
+
+> **Do lightweight gradient-boosted trees match deep learning for climate-driven malaria forecasting in East Africa — at a fraction of the compute cost?**
+
+Submitted to the **11th East African Health and Scientific Conference (EAHSC), Track 1: Digital Health & AI** | Deadline: 15 Jan 2027
+
+---
+
+## Motivation
+
+District health offices across the East African Community (EAC) run on standard laptops with no cloud GPU access. Deep learning outbreak forecasting models require expensive infrastructure most national programmes cannot sustain. This study asks: can CPU-native gradient-boosted trees (LightGBM, XGBoost, CatBoost) match or exceed LSTM/TCN/Transformer accuracy on sub-national malaria surveillance data, while fitting on a district laptop in seconds?
+
+## Study design
+
+| Component | Choice |
+|-----------|--------|
+| Data | 47 Kenya counties, monthly incidence/1000, 2015–2025, Zenodo DOI [10.5281/zenodo.20051237](https://doi.org/10.5281/zenodo.20051237) |
+| Target | `incidence_per_1000`, horizons h = 1, 2, 3 months ahead |
+| Climate | ERA5 temperature, CHIRPS precipitation, MODIS NDVI, ITN coverage — lagged 1–4 months |
+| Validation | Expanding walk-forward CV (5 folds) + 24-month prospective hold-out |
+| Objective | Poisson (count-like incidence rate) |
+
+## Pipeline
+
+```
+src/
+├── 01_data_ingestion.py      # load, validate, EDA
+├── 02_preprocessing.py       # lag features, rolling stats, multi-horizon targets
+├── 03_validation.py          # walk-forward splitter, fold generator
+├── 04_train_baselines.py     # Naive, SeasonalNaive, SARIMAX
+├── 05_train_gbdt.py          # LightGBM · XGBoost · CatBoost
+├── 06_train_dl.py            # LSTM · TCN · Transformer
+├── 07_evaluate.py            # metrics, Diebold-Mariano tests, figures
+└── 08_shap.py                # SHAP interpretability + climate ablation
+```
+
+## Status
+
+| Step | Status |
+|------|--------|
+| Project scaffold | **done** |
+| Data acquisition | pending |
+| Ingestion & EDA | pending |
+| Feature engineering | pending |
+| Validation framework | pending |
+| Baseline models | pending |
+| GBDT training | pending |
+| Deep learning training | pending |
+| Evaluation & figures | pending |
+| SHAP & ablation | pending |
+| Paper | pending |
+
+## Setup
+
+```bash
+pip install -r requirements.txt
+python src/01_data_ingestion.py    # download data from Zenodo first
+python src/02_preprocessing.py
+python src/03_validation.py
+python src/04_train_baselines.py
+python src/05_train_gbdt.py
+python src/06_train_dl.py
+python src/07_evaluate.py
+python src/08_shap.py
+```
+
+**Minimum hardware:** 4-core CPU, 500 MB RAM, no GPU required.
+
+## Data
+
+Raw data not versioned (CC BY 4.0, Zenodo DOI above). Download and place at `data/raw/malaria_kenya.xlsx`. See `data/raw/README_provenance.md` for full provenance and gate verification.
+
+## License
+
+Code: MIT. Data: CC BY 4.0 (cite Wanyonyi, 2026, Zenodo DOI 10.5281/zenodo.20051237).

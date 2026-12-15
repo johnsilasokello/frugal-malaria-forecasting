@@ -1,0 +1,41 @@
+# Raw data — cite via DOI: 10.5281/zenodo.20051237
+data/raw/*.xlsx
+data/raw/*.csv
+
+# Derived/processed data — reproducible by running scripts
+data/processed/
+
+# Trained model artifacts — reproducible by running scripts
+models/
+
+# CatBoost internal training logs
+catboost_info/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment
+.env
+.venv/
+venv/
+env/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
