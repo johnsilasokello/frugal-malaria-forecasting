@@ -39,7 +39,7 @@ src/
 | Step | Status |
 |------|--------|
 | Project scaffold | **done** |
-| Data acquisition | pending |
+| Data acquisition | ? done — Kenya 47 counties, 2015–2025, Zenodo |
 | Ingestion & EDA | pending |
 | Feature engineering | pending |
 | Validation framework | pending |
@@ -73,3 +73,4 @@ Raw data not versioned (CC BY 4.0, Zenodo DOI above). Download and place at `dat
 ## License
 
 Code: MIT. Data: CC BY 4.0 (cite Wanyonyi, 2026, Zenodo DOI 10.5281/zenodo.20051237).
+
